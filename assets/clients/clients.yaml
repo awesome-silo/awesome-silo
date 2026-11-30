@@ -99,7 +99,7 @@ clients:
         url: https://apps.microsoft.com/detail/9plb327dd51d
 
   - name: Plozz
-    targets: [iOS]
+    targets: [iOS, tvOS]
     types: [Native]
     oss: https://github.com/brandomoore/Plozz
     official: false
