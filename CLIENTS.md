@@ -93,6 +93,7 @@ To make changes, please edit those YAML files instead.
 
 | Name | Official | OSS | Free | Paid | Downloads |
 | ---- | -------- | --- | ---- | ---- | --------- |
+| [Plozz](https://github.com/brandomoore/Plozz) | ❌ | ✅ | ✅ | ❎ | [![App Store](https://img.shields.io/badge/App%20Store-grey?logo=App+Store&label=)](https://apps.apple.com/app/id6782668147) |
 | [Silo for Apple](https://github.com/Silo-Server/silo-apple) | ✅ | ✅ | ✅ | ❎ | [![github](https://img.shields.io/github/downloads/Silo-Server/silo-apple/total?logo=github&label=GitHub)](https://github.com/Silo-Server/silo-apple/releases) |
 | [Vivid](https://vividapp.co/) | ❌ | ✅ | ✅ | ❎ | [App Store](https://apps.apple.com/app/id6809770754) |
 
