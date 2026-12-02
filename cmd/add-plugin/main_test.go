@@ -183,3 +183,63 @@ plugins:
 		t.Fatalf("appendPlugin() duplicate error = %v", err)
 	}
 }
+
+func TestSubmitCatalogWritesManifestAndSnapshot(t *testing.T) {
+	const catalogJSON = `{"plugins":[
+		{"repo_url":"https://github.com/owner/plugin","manifest":{"plugin_id":"example.first"}},
+		{"repo_url":"https://github.com/owner/plugin","manifest":{"plugin_id":"example.second"}}
+	]}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/owner/plugin":
+			json.NewEncoder(w).Encode(repositoryInfo{DefaultBranch: "releases/current"})
+		case "/repos/owner/plugin/contents/manifest.json":
+			json.NewEncoder(w).Encode(repositoryFile{
+				Type: "file", Encoding: "base64", Content: base64.StdEncoding.EncodeToString([]byte(catalogJSON)),
+			})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	reference, err := parseRepositoryURL("https://github.com/owner/plugin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, manifest, err := fetchPlugin(server.Client(), server.URL, reference)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if manifest.snapshot == nil || len(manifest.snapshot.Plugins) != 2 {
+		t.Fatalf("expected a two-plugin snapshot, got %+v", manifest.snapshot)
+	}
+	dir := t.TempDir()
+	configFile := filepath.Join(dir, "plugins.yaml")
+	if err := os.WriteFile(configFile, []byte("manifests: []\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := appendCatalog(configFile, dir, reference, manifest.snapshot); err != nil {
+		t.Fatal(err)
+	}
+	config, err := os.ReadFile(configFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(config), "id: owner-plugin") ||
+		!strings.Contains(string(config), "/refs/heads/releases/current/manifest.json") {
+		t.Fatalf("missing catalog configuration:\n%s", config)
+	}
+	snapshot, err := os.ReadFile(filepath.Join(dir, "owner-plugin.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"example.first", "example.second"} {
+		if !strings.Contains(string(snapshot), id) {
+			t.Errorf("missing plugin %s in snapshot", id)
+		}
+	}
+	if err := appendCatalog(configFile, dir, reference, manifest.snapshot); err == nil {
+		t.Fatal("expected duplicate catalog to be rejected")
+	}
+}
