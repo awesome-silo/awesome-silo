@@ -47,6 +47,8 @@ jobs:
           add-paths: |
             PLUGINS.md
             assets/plugins/plugins.yaml
+            assets/plugins/manifests/
+
           base: ${{ github.event.repository.default_branch }}
           branch: automation/plugin-submission-${{ github.event.issue.number }}
           delete-branch: true
@@ -56,9 +58,9 @@ jobs:
             Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>
           title: "feat(plugins): add plugin from submission #${{ github.event.issue.number }}"
           body: |
-            Add the plugin submitted in #${{ github.event.issue.number }}.
+            Add the plugin or catalog submitted in #${{ github.event.issue.number }}.
 
-            The entry was generated from the repository's public Silo plugin manifest. Please review the category, description, and project suitability before merging.
+            The entries were generated from the repository's public Silo manifest. Please review their categories, descriptions, and project suitability before merging. Catalog entries without a mapped capability use Integration & Sync as a fallback.
 
       - name: Notify submitter
         if: steps.pull-request.outputs.pull-request-url != ''

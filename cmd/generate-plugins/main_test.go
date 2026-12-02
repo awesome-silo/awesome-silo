@@ -1,6 +1,7 @@
 package main
 
 import (
+	"github.com/awesome-silo/awesome-silo/internal/pluginmanifest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -111,7 +112,7 @@ func TestRenderUnsupportedPluginsAtEnd(t *testing.T) {
 }
 
 func TestManifestUnsupportedPlugins(t *testing.T) {
-	snapshot := &manifestSnapshot{Plugins: []manifestPlugin{{
+	snapshot := &manifestSnapshot{Plugins: []pluginmanifest.Plugin{{
 		ID:           "silo.live-tv",
 		Name:         "Live TV",
 		Summary:      "IPTV and guide support.",
@@ -285,7 +286,7 @@ plugins: []
 }
 
 func TestManifestPluginsRejectsUnmappedCapabilities(t *testing.T) {
-	snapshot := &manifestSnapshot{Plugins: []manifestPlugin{{ID: "silo.x", Capabilities: []string{"new_thing.v1"}}}}
+	snapshot := &manifestSnapshot{Plugins: []pluginmanifest.Plugin{{ID: "silo.x", Capabilities: []string{"new_thing.v1"}}}}
 	_, err := manifestPlugins(snapshot, Manifest{ID: "official", Tier: "official"}, map[string]string{"auth_provider.v1": "auth"})
 	if err == nil || !strings.Contains(err.Error(), "silo.x") {
 		t.Fatalf("manifestPlugins() error = %v, want unmapped capability error naming the plugin", err)
@@ -395,14 +396,14 @@ manifests:
 }
 
 func TestSnapshotRejectsNonHTTPSRepoURL(t *testing.T) {
-	_, err := snapshotFromUpstream("x", []byte(`{"plugins":[{"repo_url":"javascript:alert(1)","manifest":{"plugin_id":"a.b"}}]}`))
+	_, err := pluginmanifest.Parse("x", []byte(`{"plugins":[{"repo_url":"javascript:alert(1)","manifest":{"plugin_id":"a.b"}}]}`))
 	if err == nil || !strings.Contains(err.Error(), "not https") {
-		t.Fatalf("snapshotFromUpstream() error = %v, want a non-https rejection", err)
+		t.Fatalf("pluginmanifest.Parse() error = %v, want a non-https rejection", err)
 	}
 }
 
 func TestSnapshotFromStandaloneManifest(t *testing.T) {
-	snapshot, err := snapshotFromUpstream(
+	snapshot, err := pluginmanifest.Parse(
 		"https://raw.githubusercontent.com/example/plugin/main/manifest.json",
 		[]byte(`{
 			"pluginId":"example.metadata",
@@ -411,7 +412,7 @@ func TestSnapshotFromStandaloneManifest(t *testing.T) {
 		}`),
 	)
 	if err != nil {
-		t.Fatalf("snapshotFromUpstream() error = %v", err)
+		t.Fatalf("pluginmanifest.Parse() error = %v", err)
 	}
 	if len(snapshot.Plugins) != 1 {
 		t.Fatalf("snapshot has %d plugins, want 1", len(snapshot.Plugins))

@@ -16,6 +16,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/awesome-silo/awesome-silo/internal/pluginmanifest"
 	"gopkg.in/yaml.v3"
 )
 
@@ -25,6 +26,8 @@ const (
 	githubAPIBase      = "https://api.github.com"
 	maxResponseBytes   = 5 << 20
 )
+
+var manifestIDSeparator = regexp.MustCompile(`[^a-z0-9-]+`)
 
 var githubPathSegment = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]*$`)
 
@@ -50,7 +53,9 @@ type repositoryFile struct {
 }
 
 type pluginManifest struct {
-	PluginID     string `json:"plugin_id"`
+	PluginID     string            `json:"plugin_id"`
+	Catalog      []json.RawMessage `json:"plugins"`
+	snapshot     *pluginmanifest.Snapshot
 	Category     string `json:"category"`
 	Capabilities []struct {
 		DisplayName string `json:"display_name"`
@@ -88,6 +93,7 @@ type pluginEntry struct {
 
 func main() {
 	pluginsFile := flag.String("plugins", defaultPluginsFile, "path to plugins.yaml")
+	manifestsDir := flag.String("manifests-dir", "assets/plugins/manifests", "directory of checked-in manifest snapshots")
 	flag.Parse()
 
 	body := os.Getenv("ISSUE_BODY")
@@ -116,6 +122,13 @@ func main() {
 	repository, manifest, err := fetchPlugin(client, githubAPIBase, reference)
 	if err != nil {
 		fail(err)
+	}
+	if manifest.snapshot != nil {
+		if err := appendCatalog(*pluginsFile, *manifestsDir, reference, manifest.snapshot); err != nil {
+			fail(err)
+		}
+		fmt.Printf("Added catalog from %s with %d plugins\n", reference.URL, len(manifest.snapshot.Plugins))
+		return
 	}
 	plugin, err := makePlugin(reference, repository, manifest, catalog)
 	if err != nil {
@@ -204,8 +217,18 @@ func fetchPlugin(client *http.Client, apiBase string, reference repositoryRefere
 	if err := json.Unmarshal(manifestData, &manifest); err != nil {
 		return repositoryInfo{}, pluginManifest{}, fmt.Errorf("parse manifest.json: %w", err)
 	}
-	if strings.TrimSpace(manifest.PluginID) == "" {
-		return repositoryInfo{}, pluginManifest{}, errors.New("manifest.json is missing plugin_id; only single-plugin manifests are supported")
+	if manifest.Catalog != nil {
+		source := (&url.URL{Scheme: "https", Host: "raw.githubusercontent.com", Path: "/" + reference.Owner + "/" + reference.Name + "/refs/heads/" + repository.DefaultBranch + "/manifest.json"}).String()
+		snapshot, err := pluginmanifest.Parse(source, manifestData)
+		if err != nil {
+			return repositoryInfo{}, pluginManifest{}, err
+		}
+		if len(manifest.Catalog) == 0 || strings.TrimSpace(manifest.PluginID) != "" {
+			return repositoryInfo{}, pluginManifest{}, errors.New("a catalog must have a nonempty plugins list and no top-level plugin_id")
+		}
+		manifest.snapshot = snapshot
+	} else if strings.TrimSpace(manifest.PluginID) == "" {
+		return repositoryInfo{}, pluginManifest{}, errors.New("manifest.json must provide plugin_id or a plugins catalog")
 	}
 	return repository, manifest, nil
 }
@@ -356,6 +379,58 @@ func appendPlugin(filename string, plugin pluginEntry) error {
 		}
 	}
 
+	return appendYAML(filename, data, "plugins", pluginYAMLNode(plugin))
+}
+
+func appendCatalog(filename, manifestsDir string, reference repositoryReference, snapshot *pluginmanifest.Snapshot) error {
+	id := manifestIDSeparator.ReplaceAllString(strings.ToLower(reference.Owner+"-"+reference.Name), "-")
+	data, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+	var config struct {
+		Manifests []struct {
+			ID  string `yaml:"id"`
+			URL string `yaml:"url"`
+		} `yaml:"manifests"`
+	}
+	if err := yaml.Unmarshal(data, &config); err != nil {
+		return err
+	}
+	for _, manifest := range config.Manifests {
+		if manifest.ID == id || manifest.URL == snapshot.Source {
+			return fmt.Errorf("catalog %s is already configured", reference.URL)
+		}
+	}
+	var entry yaml.Node
+	if err := entry.Encode(map[string]string{
+		"id": id, "tier": "other", "category": "integration", "url": snapshot.Source,
+	}); err != nil {
+		return err
+	}
+	encoded, err := json.MarshalIndent(snapshot, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(manifestsDir, 0o755); err != nil {
+		return err
+	}
+	snapshotPath := path.Join(manifestsDir, id+".json")
+	file, err := os.OpenFile(snapshotPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return err
+	}
+	_, writeErr := file.Write(append(encoded, '\n'))
+	if err := errors.Join(writeErr, file.Close()); err != nil {
+		return errors.Join(err, os.Remove(snapshotPath))
+	}
+	if err := appendYAML(filename, data, "manifests", &entry); err != nil {
+		return errors.Join(err, os.Remove(snapshotPath))
+	}
+	return nil
+}
+
+func appendYAML(filename string, data []byte, key string, entry *yaml.Node) error {
 	var document yaml.Node
 	if err := yaml.Unmarshal(data, &document); err != nil {
 		return fmt.Errorf("parse YAML nodes in %s: %w", filename, err)
@@ -363,11 +438,15 @@ func appendPlugin(filename string, plugin pluginEntry) error {
 	if len(document.Content) != 1 || document.Content[0].Kind != yaml.MappingNode {
 		return fmt.Errorf("%s must contain a YAML mapping", filename)
 	}
-	pluginsNode := mappingValue(document.Content[0], "plugins")
-	if pluginsNode == nil || pluginsNode.Kind != yaml.SequenceNode {
-		return fmt.Errorf("%s must contain a plugins sequence", filename)
+	pluginsNode := mappingValue(document.Content[0], key)
+	if pluginsNode == nil {
+		pluginsNode = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
+		document.Content[0].Content = append(document.Content[0].Content, &yaml.Node{Kind: yaml.ScalarNode, Value: key}, pluginsNode)
 	}
-	pluginsNode.Content = append(pluginsNode.Content, pluginYAMLNode(plugin))
+	if pluginsNode.Kind != yaml.SequenceNode {
+		return fmt.Errorf("%s must contain a %s sequence", filename, key)
+	}
+	pluginsNode.Content = append(pluginsNode.Content, entry)
 
 	var output strings.Builder
 	encoder := yaml.NewEncoder(&output)

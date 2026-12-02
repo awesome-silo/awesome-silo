@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Submit the GitHub repository for one Silo plugin. The repository must be public and have a root `manifest.json` with a display name, summary, and catalog category (or a category-mapped capability).
+        Submit a public GitHub repository with a root `manifest.json`. It can describe a single plugin or contain a Silo catalog with a `plugins` list. The pull request will show all new catalog entries for review.
 
         An automated workflow will validate the URL and open a pull request for review against the [contribution guidelines](https://github.com/awesome-silo/awesome-silo/blob/main/CONTRIBUTING.md). The automation does not merge changes.
 
