@@ -44,6 +44,7 @@ To make changes, please edit those YAML files instead.
 | [AniList Sync](https://github.com/crowquillx/silo-anilist-sync) | Other | ✅ | Syncs anime watch progress and movie ratings with AniList through Silo's watch-provider pipeline. |
 | [Discord](https://github.com/thezak48/silo-plugin-discord) | Other | ✅ | Integrates Silo with Discord. |
 | [Letterboxd Watch Provider](https://github.com/bulderi/silo-plugin-letterboxd) | Other | ✅ | Sync a Silo profile's watchlist with a Letterboxd watchlist, movies only. |
+| [Link Previews](https://github.com/Pasithea0/silo-plugin-link-previews) | Other | ✅ | Rich link previews for Silo items shared outside Silo. |
 | [Plex Artwork Sync](https://github.com/BEisem/silo-plex-artwork-sync) | Other | ✅ | Keeps Silo's movie and series posters and collections matching Plex, including Kometa's overlays. |
 | [PunchPlay Watch Provider](https://github.com/PunchPlay/silo-plugin-punchplay) | Other | ✅ | Sync Silo watch history, ratings, watchlist, favourites and dropped shows with PunchPlay, with live scrobbling. |
 | [Riven Requests](https://github.com/olivertgwalton/silo-plugins-request-riven) | Other | ✅ | Submit Silo movie and series requests directly to a riven-rs instance. |

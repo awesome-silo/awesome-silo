@@ -1,24 +1,23 @@
 # yaml-language-server: $schema=./schema.json
 categories:
   - key: ui
-    display: "🎨 UI & Customization"
+    display: "\U0001F3A8 UI & Customization"
   - key: collections
-    display: "📂 Collections & Playlists"
+    display: "\U0001F4C2 Collections & Playlists"
   - key: playback
     display: "▶️ Playback"
   - key: integration
-    display: "🔗 Integration & Sync"
+    display: "\U0001F517 Integration & Sync"
   - key: notifications
-    display: "🔔 Notifications"
+    display: "\U0001F514 Notifications"
   - key: auth
-    display: "🔐 Authentication"
+    display: "\U0001F510 Authentication"
   - key: library
-    display: "📚 Library Management"
+    display: "\U0001F4DA Library Management"
   - key: metadata
-    display: "🏷️ Metadata Providers"
+    display: "\U0001F3F7️ Metadata Providers"
   - key: network
-    display: "🌐 Networking & Remote Access"
-
+    display: "\U0001F310 Networking & Remote Access"
 manifests:
   - id: official
     tier: official
@@ -150,7 +149,10 @@ manifests:
     tier: other
     category: metadata
     url: https://raw.githubusercontent.com/zerodayz1/silo-plugin-omdb/main/manifest.json
-
+  - category: integration
+    id: pasithea0-silo-plugins
+    tier: other
+    url: https://raw.githubusercontent.com/Pasithea0/silo-plugins/refs/heads/main/manifest.json
 capability_categories:
   network_access_provider.v1: network
   metadata_provider.v1: metadata
@@ -161,7 +163,6 @@ capability_categories:
   watch_sync_provider.v1: integration
   marker_provider.v1: playback
   event_consumer.v1: playback
-
 plugins:
   - name: "Tracearr Bridge"
     description: "Provides Tracearr monitoring, library synchronization, artwork, and stream termination for Silo."
