@@ -935,6 +935,22 @@ clients:
         text: GitHub
         url: https://slimshizn.github.io/Founders-Theater/repository.silo.theater-1.0.3.zip
 
+  - name: Kodi Connect for Silo
+    targets:
+      - Kodi
+    types:
+      - Native
+    website: https://github.com/im85288/KodiConnectForSilo
+    oss: https://github.com/im85288/KodiConnectForSilo
+    official: false
+    price:
+      free: true
+      paid: false
+    downloads:
+      - type: text
+        text: Github
+        url: https://github.com/im85288/KodiConnectForSilo/releases
+
 targets:
   - key: Browser
     display: "🌎 Browser-Based"
