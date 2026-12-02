@@ -1,0 +1,24 @@
+{
+  "source": "https://raw.githubusercontent.com/Pasithea0/silo-plugins/refs/heads/main/manifest.json",
+  "plugins": [
+    {
+      "id": "pasithea.link-previews",
+      "name": "Link Previews",
+      "summary": "Rich link previews for Silo items shared outside Silo.",
+      "repo_url": "https://github.com/Pasithea0/silo-plugin-link-previews",
+      "capabilities": [
+        "http_routes.v1"
+      ]
+    },
+    {
+      "id": "pasithea.tiny-subtitles",
+      "name": "Tiny Subtitles",
+      "summary": "Generates subtitles for Silo on your own hardware: a local speech model transcribes the audio, then Desert Ant Align snaps every word to the waveform.",
+      "repo_url": "https://github.com/Pasithea0/silo-plugin-tiny-subtitles",
+      "capabilities": [
+        "http_routes.v1",
+        "scheduled_task.v1"
+      ]
+    }
+  ]
+}
