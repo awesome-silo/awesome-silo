@@ -2,3 +2,4 @@
 https://github.com/mvanbaak/silo-plugins-freebsd | FreeBSD Silo plugin catalog | This repository cross-compiles Silo's official plugin catalog for FreeBSD and republishes it in a catalog Silo can consume.
 https://github.com/BEisem/siloquy | Siloquy
 https://github.com/outragedpeanut/silo-seasonal-lists | Seasonal episode lists
+https://github.com/Sietsevdm/silo-badges | Silo Badges | Browse Nuvio Badges, compare artwork against dark and light backgrounds, and import compatible value images into Silo server defaults. This independent companion runs alongside Silo and uses its API v2. No access to Silo's files or database is needed.
