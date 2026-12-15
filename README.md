@@ -39,9 +39,13 @@ The links are maintained in [related.txt](related.txt), and GitHub descriptions 
 
 <!-- sort list:related -->
 <!-- related-projects:start -->
+- [CrossWatch](https://github.com/cenodude/CrossWatch) - CrossWatch (CW) tracks what you watch through Watcher and syncs your watchlists, ratings, history, playback progress and collections across supported media servers and trackers.
 - [FreeBSD Silo plugin catalog](https://github.com/mvanbaak/silo-plugins-freebsd) - This repository cross-compiles Silo's official plugin catalog for FreeBSD and republishes it in a catalog Silo can consume.
 - [Seasonal episode lists](https://github.com/outragedpeanut/silo-seasonal-lists) - Seasonal episode lists for use with the Silo Seasonal Episodes plugin.
-- [Siloquy](https://github.com/BEisem/siloquy) - Live Silo media server stats as Discord voice-channel counters.
+- [Silo Badges](https://github.com/Sietsevdm/silo-badges) - Browse Nuvio Badges, compare artwork against dark and light backgrounds, and import compatible value images into Silo server defaults. This independent companion runs alongside Silo and uses its API v2. No access to Silo's files or database is needed.
+- [Siloquy](https://github.com/BEisem/siloquy) - Discord companion bot for Silo: live server stats as voice-channel counters, plus an optional @Watching role for members who are playing something.
+- [Simposter](https://github.com/PJGitHub9/Simposter) - Template-based poster generation for Plex, Jellyfin, Emby and Silo — Create clean, consistent custom posters with TMDb/TVDB/Fanart.tv artwork, overlay badges, and full batch automation.
+- [SynkSrch — Silo Federated Search](https://github.com/BinsonBuzz/SynkSrch) - SynkSrch is a lightweight userscript that brings Silo cross-server search to Silo Web. When you search for a movie or show on your own Silo server, SynkSrch searches your friends' Silo servers in parallel and injects a native Other Silo Servers poster row right into your search results—with zero API keys or server-side plugins required.
 <!-- related-projects:end -->
 
 ## Communities
