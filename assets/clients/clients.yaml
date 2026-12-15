@@ -935,6 +935,22 @@ clients:
         text: GitHub
         url: https://slimshizn.github.io/Founders-Theater/repository.silo.theater-1.0.3.zip
 
+  - name: Furrow
+    targets:
+      - Windows
+    types:
+      - Native
+    website: https://github.com/minimalhandle/furrow
+    oss: https://github.com/minimalhandle/furrow
+    official: false
+    price:
+      free: true
+      paid: false
+    downloads:
+      - type: text
+        text: GitHub
+        url: https://github.com/minimalhandle/Furrow/releases
+
 targets:
   - key: Browser
     display: "🌎 Browser-Based"
