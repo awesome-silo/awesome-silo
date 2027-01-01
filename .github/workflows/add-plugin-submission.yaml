@@ -28,6 +28,7 @@ jobs:
           cache: true
 
       - name: Add plugin from issue
+        id: add-plugin
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
         run: go run ./cmd/add-plugin
@@ -60,7 +61,9 @@ jobs:
           body: |
             Add the plugin or catalog submitted in #${{ github.event.issue.number }}.
 
-            The entries were generated from the repository's public Silo manifest. Please review their categories, descriptions, and project suitability before merging. Catalog entries without a mapped capability use Integration & Sync as a fallback.
+            The entries were generated from the repository's public Silo manifest. Please review their categories, descriptions, and project suitability before merging.
+
+            ${{ steps.add-plugin.outputs.used_fallback_category == 'true' && '> ⚠️ **Category fallback used:** A category could not be determined automatically from the manifest or its capabilities, so `other` (`🧩 Other`) was assigned as the fallback. Please review and update the category if a more specific one fits.' || '' }}
 
       - name: Notify submitter
         if: steps.pull-request.outputs.pull-request-url != ''

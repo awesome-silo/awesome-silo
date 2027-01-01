@@ -63,6 +63,8 @@ price:
 
 Each item in `downloads` describes a button/badge/link for where to get the client. The generator has multiple **type** handlers, each producing a specific style of link or shield badge.
 
+The submission bot recognizes GitHub releases, GitLab projects, App Store, Google Play, Flathub, and Docker Hub links. It preserves the submitted URL and uses the supplied label as plain text for unrecognized links. For direct downloads or build instructions, maintainers can use a static `shield` with a descriptive `content` value.
+
 Each `Download` object has a **`type`** key (required) to determine which of the generator’s “renderer” structs to use:
 
 | `type` Value    | Additional Fields                                          | Purpose / Example Output                                                                                                                          |

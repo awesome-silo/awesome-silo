@@ -66,7 +66,7 @@ func TestSubmissionGeneratesClientCatalog(t *testing.T) {
 	entry := config.Clients[len(config.Clients)-1]
 	if entry.Name != "Example Client" || strings.Join(entry.Targets, ",") != "Android,AndroidTV" ||
 		strings.Join(entry.Types, ",") != "Compatible" || !entry.Price.Free || !entry.Price.Paid ||
-		len(entry.Downloads) != 2 || entry.Downloads[0].Text != "GitHub" {
+		len(entry.Downloads) != 2 || entry.Downloads[0].Type != "github" || entry.Downloads[1].Type != "app-store" {
 		t.Fatalf("unexpected client: %#v", entry)
 	}
 	originalSuffix := string(data[strings.Index(string(data), "\ntargets:"):])
@@ -86,6 +86,8 @@ func TestSubmissionGeneratesClientCatalog(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(rendered), "Example Client") ||
+		!strings.Contains(string(rendered), "img.shields.io/github/downloads/example/client/total") ||
+		!strings.Contains(string(rendered), "[![App Store]") ||
 		!strings.Contains(string(rendered), "https://apps.apple.com/app/id123456") {
 		t.Fatalf("generated output does not contain client and downloads:\n%s", rendered)
 	}
@@ -144,5 +146,25 @@ func TestDuplicateMaintainerEntry(t *testing.T) {
 	}
 	if err := run(submission, filename, extras); err == nil || !strings.Contains(err.Error(), "already listed") {
 		t.Fatalf("run() error = %v, want duplicate URL", err)
+	}
+}
+
+func TestClassifyDownload(t *testing.T) {
+	for link, want := range map[string]download{
+		"https://GitHub.com/example/client/releases/latest?x=1":                  {Type: "github", Owner: "example", Repo: "client"},
+		"https://gitlab.com/team/client/-/releases":                              {Type: "gitlab", Owner: "team", Repo: "client"},
+		"https://apps.apple.com/us/app/client/id123?mt=8":                        {Type: "app-store", ID: "123"},
+		"https://play.google.com/store/apps/details?hl=en&id=org.example.client": {Type: "google-play", ID: "org.example.client"},
+		"https://flathub.org/apps/org.example.Client":                            {Type: "flathub", Package: "org.example.Client"},
+		"https://hub.docker.com/r/team/client/tags":                              {Type: "docker", User: "team", Repo: "client"},
+		"https://github.com/team/client":                                         {Type: "text", Text: "Original"},
+		"https://github.com.example.org/team/client/releases":                    {Type: "text", Text: "Original"},
+		"https://play.google.com/store/apps/details":                             {Type: "text", Text: "Original"},
+		"https://example.org/client.zip":                                         {Type: "text", Text: "Original"},
+	} {
+		want.URL = link
+		if got := classifyDownload("Original", link); got != want {
+			t.Errorf("classifyDownload(%q) = %+v, want %+v", link, got, want)
+		}
 	}
 }

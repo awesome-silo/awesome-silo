@@ -18,6 +18,8 @@ categories:
     display: "\U0001F3F7️ Metadata Providers"
   - key: network
     display: "\U0001F310 Networking & Remote Access"
+  - key: other
+    display: "\U0001F9E9 Other"
 manifests:
   - id: official
     tier: official

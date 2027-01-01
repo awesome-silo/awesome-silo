@@ -16,7 +16,7 @@ Each YAML file is validated against [`schema.json`](schema.json). The generator 
 
 ## Submitting a plugin
 
-Use the [Suggest a plugin issue form](https://github.com/awesome-silo/awesome-silo/issues/new?template=050-suggest-plugin.yaml) to submit a public GitHub repository URL. The automated workflow requires a root `manifest.json` for one plugin with enough metadata to derive its name and description, plus a category recognized by this catalog (or a capability mapped in `capability_categories`). It adds the entry as tier `other`, regenerates `PLUGINS.md`, and opens a pull request for review. It does not merge the pull request.
+Use the [Suggest a plugin issue form](https://github.com/awesome-silo/awesome-silo/issues/new?template=050-suggest-plugin.yaml) to submit a public GitHub repository URL. The automated workflow requires a root `manifest.json` for one plugin with enough metadata to derive its name and description; if no recognized category or capability mapped in `capability_categories` is found, it falls back to the `other` category and flags it in the pull request description. It adds the entry as tier `other`, regenerates `PLUGINS.md`, and opens a pull request for review. It does not merge the pull request.
 
 The workflow reads only GitHub repository metadata and `manifest.json`; it does not run code from the submitted repository. If validation fails, the issue receives a link to the workflow run. Repositories without a compatible manifest can still be suggested by opening a regular issue or by submitting a pull request with a YAML entry.
 

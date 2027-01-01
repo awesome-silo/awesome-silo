@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/awesome-silo/awesome-silo/internal/pluginmanifest"
 	"gopkg.in/yaml.v3"
 )
 
@@ -125,15 +126,99 @@ capability_categories:
 			Type        string `json:"type"`
 		}{{Type: "event_consumer.v1"}},
 	}
-	got, err := makePlugin(reference, repository, manifest, catalog)
+	got, usedFallback, err := makePlugin(reference, repository, manifest, catalog)
 	if err != nil {
 		t.Fatalf("makePlugin() error = %v", err)
+	}
+	if usedFallback {
+		t.Fatalf("makePlugin() usedFallback = true, want false")
 	}
 	if got.Category != "collections" {
 		t.Fatalf("makePlugin() category = %q, want collections", got.Category)
 	}
 	if got.Tier != "other" || got.OSS != reference.URL {
 		t.Fatalf("makePlugin() tier/OSS = %q/%q", got.Tier, got.OSS)
+	}
+}
+
+func TestMakePluginFallsBackToOtherCategory(t *testing.T) {
+	var catalog catalogConfig
+	if err := yaml.Unmarshal([]byte(`
+categories:
+  - key: playback
+    display: "▶️ Playback"
+  - key: other
+    display: "🧩 Other"
+capability_categories:
+  event_consumer.v1: playback
+`), &catalog); err != nil {
+		t.Fatal(err)
+	}
+	reference, _ := parseRepositoryURL("https://github.com/geebru/trailer-park-silo-plugin")
+	manifest := pluginManifest{
+		PluginID: "geebru.trailer-park",
+		Presentation: struct {
+			DisplayName string `json:"display_name"`
+			Summary     string `json:"summary"`
+		}{DisplayName: "Trailer Park", Summary: "See which movies and shows are missing trailers."},
+		Capabilities: []struct {
+			DisplayName string `json:"display_name"`
+			Description string `json:"description"`
+			Type        string `json:"type"`
+		}{{Type: "http_routes.v1"}},
+	}
+
+	got, usedFallback, err := makePlugin(reference, repositoryInfo{}, manifest, catalog)
+	if err != nil {
+		t.Fatalf("makePlugin() error = %v", err)
+	}
+	if !usedFallback {
+		t.Fatalf("makePlugin() usedFallback = false, want true")
+	}
+	if got.Category != "other" {
+		t.Fatalf("makePlugin() category = %q, want other", got.Category)
+	}
+
+	catalog.Categories = catalog.Categories[:1]
+	if _, _, err := makePlugin(reference, repositoryInfo{}, manifest, catalog); err == nil {
+		t.Fatal("makePlugin() should fail when fallback category is not configured")
+	}
+}
+
+func TestCatalogUsesFallback(t *testing.T) {
+	capabilityCategories := map[string]string{
+		"metadata_provider.v1": "metadata",
+	}
+	mapped := &pluginmanifest.Snapshot{
+		Plugins: []pluginmanifest.Plugin{
+			{ID: "a", Capabilities: []string{"http_routes.v1", "metadata_provider.v1"}},
+		},
+	}
+	if catalogUsesFallback(mapped, capabilityCategories) {
+		t.Fatal("catalogUsesFallback() = true, want false when all plugins have a mapped capability")
+	}
+	unmapped := &pluginmanifest.Snapshot{
+		Plugins: []pluginmanifest.Plugin{
+			{ID: "a", Capabilities: []string{"metadata_provider.v1"}},
+			{ID: "b", Capabilities: []string{"http_routes.v1"}},
+		},
+	}
+	if !catalogUsesFallback(unmapped, capabilityCategories) {
+		t.Fatal("catalogUsesFallback() = false, want true when a plugin has no mapped capability")
+	}
+}
+
+func TestWriteGitHubOutput(t *testing.T) {
+	outputFile := filepath.Join(t.TempDir(), "github_output")
+	if err := writeGitHubOutput(outputFile, true); err != nil {
+		t.Fatalf("writeGitHubOutput() error = %v", err)
+	}
+	data, err := os.ReadFile(outputFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(data) != "used_fallback_category=true\n" {
+		t.Fatalf("writeGitHubOutput() wrote %q, want %q", string(data), "used_fallback_category=true\n")
 	}
 }
 
@@ -227,6 +312,7 @@ func TestSubmitCatalogWritesManifestAndSnapshot(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(config), "id: owner-plugin") ||
+		!strings.Contains(string(config), "category: other") ||
 		!strings.Contains(string(config), "/refs/heads/releases/current/manifest.json") {
 		t.Fatalf("missing catalog configuration:\n%s", config)
 	}
