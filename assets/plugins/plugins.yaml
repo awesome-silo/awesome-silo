@@ -190,3 +190,8 @@ plugins:
     tier: other
     url: https://github.com/neilmc78/silo-plugin-boxset-collections
     oss: https://github.com/neilmc78/silo-plugin-boxset-collections
+  - name: "Trailer Park"
+    description: "See which movies and shows are missing trailers, grab them, and replace existing ones."
+    category: other
+    tier: other
+    url: https://github.com/geebru/trailer-park-silo-plugin
