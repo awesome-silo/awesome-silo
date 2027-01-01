@@ -111,6 +111,12 @@ To make changes, please edit those YAML files instead.
 | [Tailscale](https://github.com/Silo-Community/silo-plugin-tailscale) | 👥 Community | ✅ | Reach Silo through your tailnet without opening public ports. |
 | [NetBird](https://github.com/Panda260/silo-plugin-netbird) | Other | ✅ | Reach Silo through your NetBird network without opening public ports. |
 
+## 🧩 Other
+
+| Name | Tier | OSS | Description |
+| ---- | ---- | --- | ----------- |
+| [Trailer Park](https://github.com/geebru/trailer-park-silo-plugin) | Other | ❌ | See which movies and shows are missing trailers, grab them, and replace existing ones. |
+
 ## Unsupported Plugins
 
 These plugins implement functionality outside Silo's supported scope. Silo provides no support for them; asking for help in any official Silo channel, including Discord, will result in a ban.
