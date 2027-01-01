@@ -27,7 +27,7 @@ To make changes, please edit those YAML files instead.
 | [TheIntroDB Markers](https://github.com/Silo-Server/silo-plugin-markers-theintrodb) | 🔹 Official | ✅ | Fetch and submit intro, credits, recap, and preview markers through TheIntroDB. |
 | [IntroDB.app Markers](https://github.com/blurbery/silo-plugin-markers-introdb-app) | Other | ✅ | Fetch TV intro, recap, and credit markers from IntroDB.app. |
 | [Playback Reporting](https://github.com/Brady3035/silo-plugin-playback-reporting) | Other | ✅ | Reports on what your users watch: activity over time, per-user sessions and stream types, and a breakdown of movies, shows and audiobooks by plays, time or smart plays. |
-| [Prefetch](https://github.com/CManson38/silo-plugin-sonarr-prefetch) | Other | ✅ | Request Sonarr searches for upcoming TV episodes as you watch in Silo. |
+| [Prefetch](https://github.com/CManson38/silo-plugin-sonarr-prefetch) | Other | ✅ | Request Sonarr or HolyArrs searches for upcoming TV episodes as you watch in Silo. |
 | [Prerolls (Cinema Mode)](https://github.com/apoapostolov/apos-silo-plugins/tree/main/plugins/silo-prerolls) | Other | ✅ | Play pre-roll videos before movies and TV episodes. Folder-based, smart selection, seasonal scheduling. |
 | [Theme Songs](https://github.com/crowquillx/silo-theme-songs) | Other | ✅ | Downloads theme songs for movies and series, with season openings and endings for anime from AnimeThemes. |
 

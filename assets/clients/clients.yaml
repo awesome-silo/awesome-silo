@@ -1032,6 +1032,22 @@ clients:
         text: Github
         url: https://github.com/Astrid-Media-Player/astrid/releases
 
+  - name: Bunker
+    targets:
+      - Linux
+    types:
+      - Native
+    website: https://github.com/n4g3sy/bunker
+    oss: https://github.com/n4g3sy/bunker
+    official: false
+    price:
+      free: true
+      paid: false
+    downloads:
+      - type: text
+        text: Github
+        url: https://github.com/n4g3sy/bunker/releases
+
 targets:
   - key: Browser
     display: "🌎 Browser-Based"
