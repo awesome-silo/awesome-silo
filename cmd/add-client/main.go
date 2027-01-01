@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -30,9 +31,14 @@ type price struct {
 }
 
 type download struct {
-	Type string `yaml:"type"`
-	Text string `yaml:"text"`
-	URL  string `yaml:"url"`
+	Type    string `yaml:"type"`
+	Text    string `yaml:"text,omitempty"`
+	Owner   string `yaml:"owner,omitempty"`
+	Repo    string `yaml:"repo,omitempty"`
+	User    string `yaml:"user,omitempty"`
+	Package string `yaml:"package,omitempty"`
+	ID      string `yaml:"id,omitempty"`
+	URL     string `yaml:"url"`
 }
 
 type catalog struct {
@@ -204,7 +210,7 @@ func parseSubmission(body string, config catalog) (client, error) {
 		if err := webURL(link); err != nil {
 			return client{}, fmt.Errorf("download URL: %w", err)
 		}
-		downloads = append(downloads, download{Type: "text", Text: label, URL: link})
+		downloads = append(downloads, classifyDownload(label, link))
 	}
 	if len(downloads) == 0 {
 		return client{}, errors.New("provide at least one download link")
@@ -218,6 +224,47 @@ func plainText(value string) error {
 		return errors.New("must be nonempty plain text on one line")
 	}
 	return nil
+}
+
+var (
+	githubRelease = regexp.MustCompile(`^/([a-zA-Z0-9-]+)/([a-zA-Z0-9_.-]+)/releases(/|$)`)
+	gitlabProject = regexp.MustCompile(`^/([a-zA-Z0-9_.-]+)/([a-zA-Z0-9_.-]+)(/-/releases(/.*)?)?/?$`)
+	appleApp      = regexp.MustCompile(`^/([a-zA-Z]{2}/)?app/([^/]+/)?id([0-9]+)/?$`)
+	packageID     = regexp.MustCompile(`^[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+$`)
+	dockerRepo    = regexp.MustCompile(`^/r/([a-z0-9_-]+)/([a-z0-9_.-]+)(/tags)?/?$`)
+)
+
+// Keep the submitted destination, including release versions and store regions.
+func classifyDownload(label, link string) download {
+	u, _ := url.Parse(link) // already validated by webURL
+	path := u.EscapedPath()
+	switch strings.ToLower(u.Hostname()) {
+	case "github.com":
+		if m := githubRelease.FindStringSubmatch(path); m != nil {
+			return download{Type: "github", Owner: m[1], Repo: m[2], URL: link}
+		}
+	case "gitlab.com":
+		if m := gitlabProject.FindStringSubmatch(path); m != nil {
+			return download{Type: "gitlab", Owner: m[1], Repo: m[2], URL: link}
+		}
+	case "apps.apple.com":
+		if m := appleApp.FindStringSubmatch(path); m != nil {
+			return download{Type: "app-store", ID: m[3], URL: link}
+		}
+	case "play.google.com":
+		if id := u.Query().Get("id"); path == "/store/apps/details" && packageID.MatchString(id) {
+			return download{Type: "google-play", ID: id, URL: link}
+		}
+	case "flathub.org":
+		if id, ok := strings.CutPrefix(strings.TrimSuffix(path, "/"), "/apps/"); ok && packageID.MatchString(id) {
+			return download{Type: "flathub", Package: id, URL: link}
+		}
+	case "hub.docker.com":
+		if m := dockerRepo.FindStringSubmatch(path); m != nil {
+			return download{Type: "docker", User: m[1], Repo: m[2], URL: link}
+		}
+	}
+	return download{Type: "text", Text: label, URL: link}
 }
 
 func webURL(value string) error {

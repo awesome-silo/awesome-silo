@@ -582,8 +582,9 @@ clients:
     oss: https://github.com/jellyfin/jellyfin-tizen
     official: false
     downloads:
-      - type: text
-        text: Build It Yourself
+      - type: shield
+        icon: GitHub
+        content: Build It Yourself
         url: https://github.com/jellyfin/jellyfin-tizen
 
   - name: "Phyn"
@@ -913,8 +914,8 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: App Store
+      - type: app-store
+        id: "6809770754"
         url: https://apps.apple.com/app/id6809770754
 
   - name: Hopper
@@ -929,8 +930,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: wjbeckett
+        repo: hopper-webos
         url: https://github.com/wjbeckett/hopper-webos/releases
 
   - name: Founders Theater
@@ -948,8 +950,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: GitHub
+      - type: shield
+        icon: GitHub
+        content: Download ZIP
         url: https://slimshizn.github.io/Founders-Theater/repository.silo.theater-1.0.3.zip
 
   - name: Furrow
@@ -964,8 +967,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: GitHub
+      - type: github
+        owner: minimalhandle
+        repo: Furrow
         url: https://github.com/minimalhandle/Furrow/releases
 
   - name: Kodi Connect for Silo
@@ -980,8 +984,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: im85288
+        repo: KodiConnectForSilo
         url: https://github.com/im85288/KodiConnectForSilo/releases
 
   - name: Luge
@@ -996,8 +1001,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: altheus
+        repo: Luge
         url: https://github.com/altheus/Luge/releases
 
   - name: rushes
@@ -1012,8 +1018,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: Xeriioo
+        repo: rushes
         url: https://github.com/Xeriioo/rushes/releases
 
   - name: Astrid
@@ -1028,8 +1035,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: Astrid-Media-Player
+        repo: astrid
         url: https://github.com/Astrid-Media-Player/astrid/releases
 
   - name: Bunker
@@ -1044,8 +1052,9 @@ clients:
       free: true
       paid: false
     downloads:
-      - type: text
-        text: Github
+      - type: github
+        owner: n4g3sy
+        repo: bunker
         url: https://github.com/n4g3sy/bunker/releases
 
 targets:
