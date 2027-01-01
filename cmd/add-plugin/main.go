@@ -24,6 +24,7 @@ const (
 	defaultPluginsFile = "assets/plugins/plugins.yaml"
 	issueFieldHeading  = "### Plugin repository URL"
 	githubAPIBase      = "https://api.github.com"
+	fallbackCategory   = "other"
 	maxResponseBytes   = 5 << 20
 )
 
@@ -127,15 +128,22 @@ func main() {
 		if err := appendCatalog(*pluginsFile, *manifestsDir, reference, manifest.snapshot); err != nil {
 			fail(err)
 		}
+		usedFallback := catalogUsesFallback(manifest.snapshot, catalog.CapabilityCategories)
+		if err := writeGitHubOutput(os.Getenv("GITHUB_OUTPUT"), usedFallback); err != nil {
+			fail(fmt.Errorf("write GITHUB_OUTPUT: %w", err))
+		}
 		fmt.Printf("Added catalog from %s with %d plugins\n", reference.URL, len(manifest.snapshot.Plugins))
 		return
 	}
-	plugin, err := makePlugin(reference, repository, manifest, catalog)
+	plugin, usedFallback, err := makePlugin(reference, repository, manifest, catalog)
 	if err != nil {
 		fail(err)
 	}
 	if err := appendPlugin(*pluginsFile, plugin); err != nil {
 		fail(err)
+	}
+	if err := writeGitHubOutput(os.Getenv("GITHUB_OUTPUT"), usedFallback); err != nil {
+		fail(fmt.Errorf("write GITHUB_OUTPUT: %w", err))
 	}
 
 	fmt.Printf("Added %q from %s\n", plugin.Name, plugin.URL)
@@ -266,7 +274,7 @@ func getJSON(client *http.Client, requestURL string, destination any) error {
 	return nil
 }
 
-func makePlugin(reference repositoryReference, repository repositoryInfo, manifest pluginManifest, catalog catalogConfig) (pluginEntry, error) {
+func makePlugin(reference repositoryReference, repository repositoryInfo, manifest pluginManifest, catalog catalogConfig) (pluginEntry, bool, error) {
 	name := strings.TrimSpace(manifest.Presentation.DisplayName)
 	description := strings.TrimSpace(manifest.Presentation.Summary)
 	if name == "" && len(manifest.Capabilities) > 0 {
@@ -281,18 +289,23 @@ func makePlugin(reference repositoryReference, repository repositoryInfo, manife
 	name = strings.Join(strings.Fields(name), " ")
 	description = strings.Join(strings.Fields(description), " ")
 	if name == "" || description == "" {
-		return pluginEntry{}, errors.New("manifest.json must provide a plugin name and description (or GitHub repository description)")
+		return pluginEntry{}, false, errors.New("manifest.json must provide a plugin name and description (or GitHub repository description)")
 	}
 	if strings.ContainsAny(name, "[]|") {
-		return pluginEntry{}, errors.New("plugin name contains Markdown link characters; use plain text in manifest.json")
+		return pluginEntry{}, false, errors.New("plugin name contains Markdown link characters; use plain text in manifest.json")
 	}
 	if strings.ContainsAny(description, "[]<>`") {
-		return pluginEntry{}, errors.New("plugin description must be plain text in manifest.json")
+		return pluginEntry{}, false, errors.New("plugin description must be plain text in manifest.json")
 	}
 
 	category := resolveCategory(manifest.Category, manifest.Capabilities, catalog)
+	usedFallback := false
 	if category == "" {
-		return pluginEntry{}, fmt.Errorf("could not determine a catalog category from manifest category %q or its capabilities", manifest.Category)
+		if !hasCategory(catalog, fallbackCategory) {
+			return pluginEntry{}, false, fmt.Errorf("could not determine a catalog category from manifest category %q or its capabilities", manifest.Category)
+		}
+		category = fallbackCategory
+		usedFallback = true
 	}
 	plugin := pluginEntry{
 		Name:        name,
@@ -304,7 +317,44 @@ func makePlugin(reference repositoryReference, repository repositoryInfo, manife
 	if repository.License != nil && repository.License.SPDXID != "" && repository.License.SPDXID != "NOASSERTION" {
 		plugin.OSS = reference.URL
 	}
-	return plugin, nil
+	return plugin, usedFallback, nil
+}
+
+func hasCategory(catalog catalogConfig, key string) bool {
+	for _, category := range catalog.Categories {
+		if category.Key == key {
+			return true
+		}
+	}
+	return false
+}
+
+func catalogUsesFallback(snapshot *pluginmanifest.Snapshot, capabilityCategories map[string]string) bool {
+	for _, plugin := range snapshot.Plugins {
+		mapped := false
+		for _, capability := range plugin.Capabilities {
+			if _, ok := capabilityCategories[capability]; ok {
+				mapped = true
+				break
+			}
+		}
+		if !mapped {
+			return true
+		}
+	}
+	return false
+}
+
+func writeGitHubOutput(outputPath string, usedFallback bool) error {
+	if outputPath == "" {
+		return nil
+	}
+	file, err := os.OpenFile(outputPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	_, writeErr := fmt.Fprintf(file, "used_fallback_category=%t\n", usedFallback)
+	return errors.Join(writeErr, file.Close())
 }
 
 func resolveCategory(manifestCategory string, capabilities []struct {
@@ -404,7 +454,7 @@ func appendCatalog(filename, manifestsDir string, reference repositoryReference,
 	}
 	var entry yaml.Node
 	if err := entry.Encode(map[string]string{
-		"id": id, "tier": "other", "category": "integration", "url": snapshot.Source,
+		"id": id, "tier": "other", "category": fallbackCategory, "url": snapshot.Source,
 	}); err != nil {
 		return err
 	}
