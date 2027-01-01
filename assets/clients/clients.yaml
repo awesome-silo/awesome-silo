@@ -1016,6 +1016,22 @@ clients:
         text: Github
         url: https://github.com/Xeriioo/rushes/releases
 
+  - name: Astrid
+    targets:
+      - macOS
+    types:
+      - Native
+    website: https://github.com/Astrid-Media-Player/astrid
+    oss: https://github.com/Astrid-Media-Player/astrid
+    official: false
+    price:
+      free: true
+      paid: false
+    downloads:
+      - type: text
+        text: Github
+        url: https://github.com/Astrid-Media-Player/astrid/releases
+
   - name: Bunker
     targets:
       - Linux
