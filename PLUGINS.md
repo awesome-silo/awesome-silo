@@ -115,6 +115,7 @@ To make changes, please edit those YAML files instead.
 
 | Name | Tier | OSS | Description |
 | ---- | ---- | --- | ----------- |
+| [Fablarr for Silo](https://github.com/Darhole/fablarr-silo) | Other | ✅ | Adds Library Card, a page where people ask for audiobooks and ebooks. |
 | [Trailer Park](https://github.com/geebru/trailer-park-silo-plugin) | Other | ❌ | See which movies and shows are missing trailers, grab them, and replace existing ones. |
 
 ## Unsupported Plugins

@@ -195,3 +195,9 @@ plugins:
     category: other
     tier: other
     url: https://github.com/geebru/trailer-park-silo-plugin
+  - name: "Fablarr for Silo"
+    description: "Adds Library Card, a page where people ask for audiobooks and ebooks."
+    category: other
+    tier: other
+    url: https://github.com/Darhole/fablarr-silo
+    oss: https://github.com/Darhole/fablarr-silo
