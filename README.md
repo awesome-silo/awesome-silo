@@ -40,6 +40,7 @@ The links are maintained in [related.txt](related.txt), and GitHub descriptions 
 <!-- sort list:related -->
 <!-- related-projects:start -->
 - [CrossWatch](https://github.com/cenodude/CrossWatch) - CrossWatch (CW) tracks what you watch through Watcher and syncs your watchlists, ratings, history, playback progress and collections across supported media servers and trackers.
+- [Fablarr](https://github.com/Darhole/fablarr) - Finds, downloads and organizes audiobooks and ebooks, like Sonarr and Radarr do for shows and movies. The Fablarr for Silo plugin lets people request books from Silo.
 - [FreeBSD Silo plugin catalog](https://github.com/mvanbaak/silo-plugins-freebsd) - This repository cross-compiles Silo's official plugin catalog for FreeBSD and republishes it in a catalog Silo can consume.
 - [Posterizarr](https://github.com/fscorrupt/posterizarr) - Automated artwork maker & native Dynamic Overlays for Plex, Jellyfin, Emby & Silo.
 - [Seasonal episode lists](https://github.com/outragedpeanut/silo-seasonal-lists) - Seasonal episode lists for use with the Silo Seasonal Episodes plugin.

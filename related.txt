@@ -7,3 +7,4 @@ https://github.com/BinsonBuzz/SynkSrch | SynkSrch — Silo Federated Search | Sy
 https://github.com/PJGitHub9/Simposter | Simposter | Template-based poster generation for Plex, Jellyfin, Emby and Silo — Create clean, consistent custom posters with TMDb/TVDB/Fanart.tv artwork, overlay badges, and full batch automation
 https://github.com/cenodude/CrossWatch | CrossWatch | CrossWatch (CW) tracks what you watch through Watcher and syncs your watchlists, ratings, history, playback progress and collections across supported media servers and trackers.
 https://github.com/fscorrupt/posterizarr | Posterizarr | Automated artwork maker & native Dynamic Overlays for Plex, Jellyfin, Emby & Silo.
+https://github.com/Darhole/fablarr | Fablarr | Finds, downloads and organizes audiobooks and ebooks, like Sonarr and Radarr do for shows and movies. The Fablarr for Silo plugin lets people request books from Silo.
